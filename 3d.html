@@ -104,7 +104,10 @@
 
       <div class="scenes">
         <figure class="scene scene-wide">
-          <video src="images/3d/desert.mp4" poster="images/3d/desert-poster.jpg" muted loop playsinline preload="none" controls aria-label="Walkthrough of desert ruins"></video>
+          <video poster="images/3d/desert-poster.jpg" muted loop playsinline preload="none" controls aria-label="Walkthrough of desert ruins">
+            <source src="images/3d/desert-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+            <source src="images/3d/desert.mp4" type="video/mp4">
+          </video>
           <figcaption>
             <h3>Desert Ruins</h3>
             <p>A one-minute walkthrough of an ancient city half-buried in the dunes, past crumbling sandstone walls, steps and a pillared temple.</p>
