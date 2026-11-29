@@ -844,3 +844,7 @@ footer a:hover { color: var(--text); }
   word-break: break-all;
 }
 .cta-row p a { color: var(--accent); }
+
+/* ---------- Fab store listings (3D page) ---------- */
+.store .project-img { aspect-ratio: 16 / 9; }
+.store-more { margin-top: 28px; justify-content: center; }
