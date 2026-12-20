@@ -16,9 +16,13 @@
   --radius: 18px;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: dark;
 }
+/* light theme: follows the system setting unless the theme switch has picked one */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     --bg: #fbfaf7;
     --bg-soft: #f3f1ec;
     --card: #ffffff;
@@ -33,7 +37,25 @@
     --blob-2: rgba(96, 165, 250, 0.16);
     --blob-3: rgba(74, 222, 128, 0.14);
     --shadow: 0 18px 40px rgba(30, 25, 15, 0.1);
+    color-scheme: light;
   }
+}
+:root[data-theme="light"] {
+  --bg: #fbfaf7;
+  --bg-soft: #f3f1ec;
+  --card: #ffffff;
+  --card-hover: #ffffff;
+  --text: #15171c;
+  --muted: #5c6270;
+  --border: #e4e1d9;
+  --accent: #e8582a;
+  --accent-soft: rgba(232, 88, 42, 0.1);
+  --accent-text: #ffffff;
+  --blob-1: rgba(255, 122, 69, 0.2);
+  --blob-2: rgba(96, 165, 250, 0.16);
+  --blob-3: rgba(74, 222, 128, 0.14);
+  --shadow: 0 18px 40px rgba(30, 25, 15, 0.1);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -823,7 +845,8 @@ footer a:hover { color: var(--text); }
 }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
-.contact-form button { margin-top: 4px; border: 0; cursor: pointer; }
+.contact-form button { cursor: pointer; }
+.contact-form .send-btn { border: 0; }
 .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form-sent {
   margin-bottom: 22px;
@@ -848,3 +871,349 @@ footer a:hover { color: var(--text); }
 /* ---------- Fab store listings (3D page) ---------- */
 .store .project-img { aspect-ratio: 16 / 9; }
 .store-more { margin-top: 28px; justify-content: center; }
+
+/* =====================================================================
+   Motion & interaction
+   Everything here is driven by site.js. Without JavaScript the page
+   looks and works exactly as before, and reduced-motion users get the
+   end states with no movement.
+   ===================================================================== */
+
+/* ---------- buttons: springy press ---------- */
+.btn {
+  position: relative;
+  transition: transform 0.25s var(--ease-spring), border-color 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.btn:active { transform: translateY(0) scale(0.96); transition-duration: 0.08s; }
+.btn.icon-only { padding: 12px; }
+.text-link {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-underline-offset: 4px;
+  padding: 0 6px;
+}
+.text-link:hover { color: var(--text); }
+
+/* ---------- tap pill glide (nav links + segmented choices) ---------- */
+.nav-links { position: relative; margin-left: auto; align-items: center; }
+.glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.42s var(--ease-spring), width 0.42s var(--ease-spring), height 0.3s var(--ease-out), opacity 0.2s ease, scale 0.2s var(--ease-out);
+}
+.glide-pill.no-anim { transition: opacity 0.2s ease; }
+.glide-pill.pressed { scale: 0.92; }
+.has-glide > a, .has-glide > label { position: relative; z-index: 1; }
+.nav-links.has-glide a:hover, .nav-links.has-glide a.active { background: transparent; }
+.nav-links.has-glide a.active { color: var(--text); }
+.nav.scrolled .glide-pill { background: color-mix(in srgb, var(--text) 9%, transparent); }
+
+/* ---------- theme switch: toggle squash + blurred icon crossfade ---------- */
+.theme-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 50px;
+  height: 28px;
+  margin-left: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.theme-toggle:hover { border-color: var(--muted); }
+.tt-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  transition: transform 0.5s var(--ease-spring);
+}
+.theme-toggle[aria-checked="true"] .tt-thumb { transform: translateX(22px); }
+.tt-squash {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  transition: transform 0.2s var(--ease-out);
+}
+.theme-toggle:active .tt-squash { transform: scaleX(1.25) scaleY(0.88); }
+.theme-toggle.squash-a .tt-squash { animation: squash-a 0.5s var(--ease-out); }
+.theme-toggle.squash-b .tt-squash { animation: squash-b 0.5s var(--ease-out); }
+@keyframes squash-a {
+  0% { transform: scale(1); }
+  30% { transform: scaleX(1.5) scaleY(0.74); }
+  65% { transform: scaleX(0.9) scaleY(1.1); }
+  100% { transform: scale(1); }
+}
+@keyframes squash-b {
+  0% { transform: scale(1); }
+  30% { transform: scaleX(1.5) scaleY(0.74); }
+  65% { transform: scaleX(0.9) scaleY(1.1); }
+  100% { transform: scale(1); }
+}
+/* two icons stacked in one cell; the hidden one is blurred, shrunk and faded */
+.icon-swap { display: grid; place-items: center; }
+.icon-swap > svg {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  transition: opacity 0.3s ease, filter 0.35s ease, transform 0.4s var(--ease-spring);
+}
+.icon-swap > svg.off {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.5) rotate(-45deg);
+}
+@media (max-width: 380px) {
+  .nav-links a { padding: 8px 7px; }
+  .theme-toggle { margin-left: 4px; }
+}
+/* theme change: the new theme spreads out in a circle from the switch */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- reveal with masks ---------- */
+/* headings rise out of an invisible mask line */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask-inner { display: inline-block; }
+.motion .mask-pending .mask-inner { transform: translateY(110%); }
+.motion .mask-in .mask-inner { transform: none; transition: transform 0.9s var(--ease-out) var(--d, 0s); }
+/* labels and intro text fade up just behind the heading */
+.motion .mask-pending > :not(h1):not(h2) { opacity: 0; transform: translateY(14px); }
+.motion .mask-in > :not(h1):not(h2) {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s ease calc(var(--d, 0s) + 0.18s), transform 0.8s var(--ease-out) calc(var(--d, 0s) + 0.18s);
+}
+/* cards wipe in from the top as a mask opens downwards.
+   The waiting state has no clip-path, because a fully clipped element
+   never counts as "on screen" for the IntersectionObserver. */
+.motion .reveal { opacity: 0; transform: translateY(32px); }
+.motion .reveal.in { animation: mask-wipe 0.9s var(--ease-out) var(--d, 0s) both; }
+@keyframes mask-wipe {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(32px); opacity: 0; }
+  30% { opacity: 1; }
+  to { clip-path: inset(0 0 0 0); transform: none; opacity: 1; }
+}
+
+/* ---------- skeleton hand off ---------- */
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: var(--sk-inset, 0);
+  z-index: 1;
+  border-radius: var(--sk-radius, 0);
+  pointer-events: none;
+  background: linear-gradient(100deg, var(--bg-soft) 30%, color-mix(in srgb, var(--text) 8%, var(--bg-soft)) 50%, var(--bg-soft) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+  transition: opacity 0.45s ease;
+}
+.skeleton > img { opacity: 0; filter: blur(14px); transform: scale(1.06); }
+.skeleton.sk-done::after { opacity: 0; }
+.skeleton.sk-done > img {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition: opacity 0.5s ease, filter 0.7s var(--ease-out), transform 0.9s var(--ease-out);
+}
+.project-img .status { z-index: 2; }
+.phone { position: relative; --sk-inset: 8px; --sk-radius: 26px; }
+/* the Sketchfab iframe paints over this once it has loaded */
+.model-frame.skeleton::after { z-index: 0; }
+.model-frame iframe { z-index: 1; }
+
+/* ---------- rubberband carousel (home page 3D strip on phones) ---------- */
+.strip-dots { display: none; }
+@media (max-width: 700px) {
+  .strip-viewport { margin: 0 -20px 28px; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .strip-viewport::-webkit-scrollbar { display: none; }
+  .strip-viewport .scene-strip { display: flex; gap: 12px; margin: 0; }
+  .strip-viewport .scene-strip a { flex: 0 0 82%; scroll-snap-align: center; }
+  /* with JavaScript the strip is dragged by hand, so it can stretch past its ends */
+  .strip-viewport.js-drag { overflow: hidden; touch-action: pan-y; cursor: grab; }
+  .strip-viewport.js-drag.dragging { cursor: grabbing; }
+  .strip-viewport.js-drag .scene-strip { will-change: transform; }
+  .strip-viewport.js-drag img { -webkit-user-drag: none; user-select: none; }
+  .strip-dots { display: flex; justify-content: center; gap: 6px; margin: -14px 0 24px; }
+  .strip-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: width 0.4s var(--ease-spring), background 0.3s ease;
+  }
+  .strip-dots span.on { width: 22px; background: var(--accent); }
+}
+
+/* ---------- segmented choice (contact form topic) ---------- */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+.segmented label {
+  text-align: center;
+  padding: 9px 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.segmented input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.segmented label:has(input:checked) { color: var(--text); }
+.segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.segmented .glide-pill { border-radius: 10px; background: var(--card); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--border); }
+/* without JavaScript the checked option gets its own background */
+.segmented:not(.has-glide) label:has(input:checked) { background: var(--card); }
+fieldset.field { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+fieldset.field legend { padding: 0; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; }
+
+/* ---------- form buttons: button to progress + hold to confirm ---------- */
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
+.form-actions .btn { margin: 0; overflow: hidden; isolation: isolate; }
+.send-btn { min-width: 170px; justify-content: center; }
+.send-btn .send-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.send-btn.sending {
+  background: var(--accent-soft);
+  color: var(--accent);
+  pointer-events: none;
+}
+.send-btn.sending .send-fill {
+  opacity: 0.35;
+  animation: send-progress 4s var(--ease-out) forwards;
+}
+@keyframes send-progress {
+  0% { transform: scaleX(0); }
+  20% { transform: scaleX(0.45); }
+  100% { transform: scaleX(0.92); }
+}
+.send-btn .send-label { display: inline-flex; align-items: center; gap: 8px; }
+.send-btn .spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+.send-btn.sending .spinner { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hold-btn { cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hold-btn .hold-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(239, 68, 68, 0.22);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+.hold-btn.holding { transform: scale(0.97); border-color: rgba(239, 68, 68, 0.6); }
+.hold-btn.done { border-color: rgba(74, 222, 128, 0.6); }
+
+/* ---------- pulse to confirm ---------- */
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s ease, color 0.2s ease;
+}
+.copy-btn:hover { border-color: var(--muted); }
+.copy-btn:active { transform: scale(0.94); transition-duration: 0.08s; }
+.copy-btn.copied { color: #22c55e; border-color: rgba(74, 222, 128, 0.6); }
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+  animation: pulse-ring 0.8s var(--ease-out);
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(74, 222, 128, 0); }
+}
+.form-sent { position: relative; display: flex; gap: 12px; align-items: flex-start; }
+.form-sent .sent-check {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  animation: pop-in 0.5s var(--ease-spring) both;
+}
+.form-sent .sent-check svg { width: 15px; height: 15px; }
+.form-sent .sent-check::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: pulse-ring 1.1s var(--ease-out) 0.25s 2;
+}
+@keyframes pop-in { from { transform: scale(0); } to { transform: scale(1); } }
+.form-sent[hidden] { display: none; }
+
+/* ---------- reduced motion: keep the states, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+@media (max-width: 440px) {
+  .segmented { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+}
