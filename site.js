@@ -160,7 +160,7 @@
     root.classList.add('motion');
 
     // headings slide up out of a mask; the text around them follows
-    const heads = document.querySelectorAll('.section-head, .hero .container, .page-hero .container, .contact-card, .app-title');
+    const heads = document.querySelectorAll('.section-head, .hero-copy, .page-hero .container, .contact-card, .app-title');
     heads.forEach((head) => {
       const h = head.querySelector(':scope > h1, :scope > h2, :scope > div > h2');
       if (!h || h.querySelector('.mask-line')) return;
@@ -194,6 +194,31 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     document.querySelectorAll('.mask-pending, .reveal').forEach((el) => io.observe(el));
+  }
+
+  /* ---------- home hero: device scene turns to face the mouse ----------
+     The pointer position is eased towards, so the scene glides rather than
+     snapping, and the loop stops once it has caught up. */
+  const scene = document.querySelector('.hv-scene');
+  if (scene && motionOK() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const hero = scene.closest('.hero') || document.body;
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      scene.style.setProperty('--mx', x.toFixed(4));
+      scene.style.setProperty('--my', y.toFixed(4));
+      raf = Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001 ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    hero.addEventListener('pointermove', (e) => {
+      const r = scene.getBoundingClientRect();
+      tx = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2));
+      ty = clamp((e.clientY - (r.top + r.height / 2)) / (innerHeight / 2));
+      kick();
+    });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
   }
 
   /* ---------- rubberband carousel (home page 3D strip on phones) ---------- */
