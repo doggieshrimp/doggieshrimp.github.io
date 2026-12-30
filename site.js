@@ -379,17 +379,47 @@
 
     // button to progress: Send turns into a progress bar while the message goes
     const send = form.querySelector('.send-btn');
-    form.addEventListener('submit', (e) => {
-      if (!send) return;
-      if (send.classList.contains('sending')) { e.preventDefault(); return; }
-      send.classList.add('sending');
-      send.querySelector('.send-text').textContent = 'Sending…';
-    });
-    // coming back with the browser's Back button: put the button back to normal
-    addEventListener('pageshow', (e) => {
-      if (e.persisted && send) {
-        send.classList.remove('sending');
-        send.querySelector('.send-text').textContent = 'Send message';
+    const errorBox = document.getElementById('formError');
+    const errorText = document.getElementById('formErrorText');
+    const setSending = (on) => {
+      send.classList.toggle('sending', on);
+      send.querySelector('.send-text').textContent = on ? 'Sending…' : 'Send message';
+    };
+    let busy = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      const data = Object.fromEntries(new FormData(form));
+      delete data.redirect;
+      errorBox.hidden = true;
+      sent.hidden = true;
+      setSending(true);
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 20000);
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+          signal: abort.signal,
+        });
+        const reply = await res.json().catch(() => ({}));
+        if (!res.ok || !reply.success) throw new Error(reply.message || `HTTP ${res.status}`);
+        form.reset();
+        if (segGlide) segGlide.rest();
+        sent.hidden = false;
+        sent.scrollIntoView({ block: 'center' });
+      } catch (err) {
+        console.warn('Contact form:', err);
+        errorText.textContent = abort.signal.aborted
+          ? "That took too long, so I can't tell if it was sent."
+          : "Sorry, your message couldn't be sent.";
+        errorBox.hidden = false;
+      } finally {
+        clearTimeout(timer);
+        setSending(false);
+        busy = false;
       }
     });
 
@@ -429,6 +459,7 @@
         form.reset();
         if (segGlide) segGlide.rest();
         if (sent) sent.hidden = true;
+        errorBox.hidden = true;
         hold.classList.add('done', 'pulse');
         holdText.textContent = 'Cleared';
         setTimeout(() => {

@@ -57,7 +57,7 @@
   <section style="padding-top:20px;">
     <div class="container">
       <div class="contact-layout" id="form">
-        <form class="contact-form" action="https://formsubmit.co/johngoblinsupport@gmail.com" method="POST">
+        <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
           <div class="form-sent" id="formSent" role="status" hidden>
             <span class="sent-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
             <div><strong>Thanks, your message has been sent!</strong>
@@ -66,11 +66,13 @@
           <h2>Send me a message</h2>
           <p class="form-intro">Tell me what you need and I'll reply by email.</p>
 
-          <!-- FormSubmit settings: https://formsubmit.co -->
-          <input type="hidden" name="_subject" value="New message from your portfolio site">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_next" value="https://doggieshrimp.github.io/contact.html?sent=1#form">
-          <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <!-- Web3Forms settings: https://docs.web3forms.com (the access key is meant to be public) -->
+          <input type="hidden" name="access_key" value="20f6859d-845e-4535-a3e8-6ebf87146042">
+          <input type="hidden" name="subject" value="New message from your portfolio site">
+          <input type="hidden" name="from_name" value="JohnGoblin portfolio">
+          <!-- only used when JavaScript is off; site.js sends the form without leaving the page -->
+          <input type="hidden" name="redirect" value="https://johngoblin.com/contact?sent=1#form">
+          <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <div class="field-row">
             <label class="field">
@@ -95,6 +97,10 @@
             <span>Message</span>
             <textarea name="message" rows="6" required placeholder="What do you need, and when do you need it by?"></textarea>
           </label>
+          <div class="form-error" id="formError" role="alert" hidden>
+            <strong id="formErrorText"></strong>
+            Your message is still here, so you can try again, or email me at <a href="mailto:johngoblinsupport@gmail.com">johngoblinsupport@gmail.com</a>.
+          </div>
           <div class="form-actions">
             <button type="submit" class="btn primary send-btn">
               <span class="send-fill" aria-hidden="true"></span>
