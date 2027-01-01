@@ -1,0 +1,5 @@
+# Everyone is welcome to crawl the whole site
+User-agent: *
+Allow: /
+
+Sitemap: https://johngoblin.com/sitemap.xml
